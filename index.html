@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator KPR & Simulasi Pelunasan Dipercepat</title>
+    <meta name="description" content="Kalkulator KPR akurat lengkap dengan simulasi bunga fixed & floating, perbandingan pelunasan dipercepat, grafik interaktif, dan tabel amortisasi yang bisa diunduh.">
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Kustomisasi scrollbar dan slider agar lebih modern */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            background: #e2e8f0;
+            height: 6px;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #2563eb;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .ad-slot {
+            background-image: repeating-linear-gradient(
+                -45deg,
+                #f8fafc,
+                #f8fafc 10px,
+                #f1f5f9 10px,
+                #f1f5f9 20px
+            );
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Kalkulator KPR</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 font-medium">Simulasi &amp; Pelunasan Dipercepat</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    100% Gratis &amp; Privat
+                </span>
+                <button id="btnReset" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-blue-700 bg-slate-100 hover:bg-blue-50 rounded-lg transition-colors">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Slot Iklan Atas (Opsional / Header Banner) -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 w-full">
+        <div class="ad-slot border border-dashed border-slate-300 rounded-xl p-3 text-center">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Slot Iklan Responsif (Header 728x90 / Banner)</p>
+            <!-- Tempel kode iklan Google AdSense / Adsterra di sini -->
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- KOLOM KIRI: Form Input (5 Kolom di Desktop) -->
+            <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-5">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Parameter Pinjaman</h2>
+                    <span class="text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">Auto-Hitung</span>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Harga Properti -->
+                    <div>
+                        <label for="hargaProperti" class="block text-xs font-semibold text-slate-700 mb-1.5">Harga Properti</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">Rp</span>
+                            <input type="text" id="hargaProperti" inputmode="numeric" value="500.000.000"
+                                class="w-full pl-11 pr-4 py-2.5 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Uang Muka / DP (%) & Nominal -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="dpPersen" class="block text-xs font-semibold text-slate-700 mb-1.5">Uang Muka / DP (%)</label>
+                            <div class="relative">
+                                <input type="number" id="dpPersen" min="0" max="90" step="0.5" value="20"
+                                    class="w-full pl-3.5 pr-9 py-2.5 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nominal DP (Otomatis)</label>
+                            <div id="dpNominalDisplay" class="w-full px-3.5 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 border border-slate-200 rounded-xl">
+                                Rp 100.000.000
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Jumlah Pinjaman (Pokok) -->
+                    <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3.5 flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-semibold uppercase tracking-wide text-blue-700">Jumlah Pinjaman (Pokok)</p>
+                            <p class="text-[11px] text-blue-600/80">Harga Properti dikurangi DP</p>
+                        </div>
+                        <p id="jumlahPinjamanDisplay" class="text-base sm:text-lg font-extrabold text-blue-900">Rp 400.000.000</p>
+                    </div>
+
+                    <!-- Tenor Pinjaman -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="tenorTahun" class="text-xs font-semibold text-slate-700">Tenor Pinjaman</label>
+                            <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md"><span id="tenorLabel">15</span> Tahun (<span id="tenorBulanLabel">180</span> Bulan)</span>
+                        </div>
+                        <input type="range" id="tenorRange" min="1" max="30" step="1" value="15" class="w-full mb-1">
+                        <div class="flex justify-between text-[11px] text-slate-400 font-medium">
+                            <span>1 thn</span>
+                            <span>10 thn</span>
+                            <span>20 thn</span>
+                            <span>30 thn</span>
+                        </div>
+                    </div>
+
+                    <!-- Suku Bunga Fixed & Masa Fixed -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                        <div>
+                            <label for="bungaFixed" class="block text-xs font-semibold text-slate-700 mb-1.5">Bunga Fixed</label>
+                            <div class="relative">
+                                <input type="number" id="bungaFixed" min="0" max="30" step="0.1" value="5.5"
+                                    class="w-full pl-3 pr-7 py-2.5 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="masaFixed" class="block text-xs font-semibold text-slate-700 mb-1.5">Masa Fixed</label>
+                            <div class="relative">
+                                <input type="number" id="masaFixed" min="0" max="30" step="1" value="3"
+                                    class="w-full pl-3 pr-9 py-2.5 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">thn</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="bungaFloating" class="block text-xs font-semibold text-slate-700 mb-1.5">Bunga Floating</label>
+                            <div class="relative">
+                                <input type="number" id="bungaFloating" min="0" max="30" step="0.1" value="11.0"
+                                    class="w-full pl-3 pr-7 py-2.5 text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pembatas & Toggle Simulasi Pelunasan Dipercepat -->
+                    <div class="pt-4 border-t border-slate-200">
+                        <label class="flex items-center justify-between cursor-pointer select-none group">
+                            <div>
+                                <span class="block text-sm font-bold text-slate-900 group-hover:text-blue-700 transition-colors">Simulasi Pelunasan Dipercepat</span>
+                                <span class="block text-xs text-slate-500">Hitung penghematan bunga dengan ekstra bayar pokok</span>
+                            </div>
+                            <div class="relative">
+                                <input type="checkbox" id="toggleEkstra" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                            </div>
+                        </label>
+
+                        <!-- Form Ekstra Bayar -->
+                        <div id="ekstraSection" class="mt-4 space-y-3 bg-emerald-50/50 border border-emerald-200/80 rounded-xl p-4 transition-all">
+                            <div>
+                                <label for="ekstraBulanan" class="block text-xs font-semibold text-slate-700 mb-1.5">Ekstra Bayar Pokok per Bulan</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">Rp</span>
+                                    <input type="text" id="ekstraBulanan" inputmode="numeric" value="1.000.000"
+                                        class="w-full pl-11 pr-4 py-2 text-sm font-semibold text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="sm:col-span-2">
+                                    <label for="ekstraLumpSum" class="block text-xs font-semibold text-slate-700 mb-1.5">Bayar Sekaligus (Lump Sum)</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">Rp</span>
+                                        <input type="text" id="ekstraLumpSum" inputmode="numeric" value="25.000.000"
+                                            class="w-full pl-11 pr-4 py-2 text-sm font-semibold text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="bulanLumpSum" class="block text-xs font-semibold text-slate-700 mb-1.5">Pada Bulan ke-</label>
+                                    <input type="number" id="bulanLumpSum" min="1" max="360" value="24"
+                                        class="w-full px-3 py-2 text-sm font-semibold text-slate-900 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- KOLOM KANAN: Dashboard Ringkasan & Grafik (7 Kolom di Desktop) -->
+            <section class="lg:col-span-7 space-y-6">
+
+                <!-- Kartu Sorotan Penghematan (Muncul jika Ekstra Bayar Aktif) -->
+                <div id="savingsBanner" class="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-5 sm:p-6 text-white shadow-lg shadow-emerald-900/10">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/20 backdrop-blur-sm mb-2">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                                Hasil Simulasi Pelunasan Dipercepat
+                            </div>
+                            <p class="text-xs sm:text-sm text-emerald-100">Total Bunga yang Berhasil Dihemat</p>
+                            <p id="bungaDihematDisplay" class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Rp 0</p>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-3 sm:text-right min-w-[170px]">
+                            <p class="text-[11px] uppercase tracking-wider font-semibold text-emerald-100">Tenor Lebih Cepat</p>
+                            <p id="tenorLebihCepatDisplay" class="text-lg sm:text-xl font-bold mt-0.5">0 Thn 0 Bln</p>
+                            <p id="selesaiBulanDisplay" class="text-[11px] text-emerald-100/90 mt-0.5">Lunas di bulan ke-0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid Kartu Ringkasan Utama -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Cicilan Fixed -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-500">Cicilan per Bulan (Fixed)</span>
+                            <span id="badgeMasaFixed" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">Thn 1–3</span>
+                        </div>
+                        <p id="cicilanFixedDisplay" class="text-2xl font-extrabold text-slate-900">Rp 0</p>
+                        <p class="text-xs text-slate-500 mt-1">Bunga awal <span id="rateFixedText" class="font-semibold text-slate-700">5.5%</span> / tahun</p>
+                    </div>
+
+                    <!-- Cicilan Floating -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-500">Estimasi Cicilan (Floating)</span>
+                            <span id="badgeMasaFloating" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Thn 4–15</span>
+                        </div>
+                        <p id="cicilanFloatingDisplay" class="text-2xl font-extrabold text-slate-900">Rp 0</p>
+                        <p class="text-xs text-slate-500 mt-1">Asumsi bunga <span id="rateFloatingText" class="font-semibold text-slate-700">11.0%</span> / tahun</p>
+                    </div>
+
+                    <!-- Total Bunga -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <span class="block text-xs font-semibold text-slate-500 mb-2">Total Bunga Dibayar</span>
+                        <p id="totalBungaDisplay" class="text-xl sm:text-2xl font-extrabold text-rose-600">Rp 0</p>
+                        <p id="totalBungaNormalSub" class="text-[11px] text-slate-400 mt-1 hidden">Tanpa ekstra: Rp 0</p>
+                    </div>
+
+                    <!-- Total Pengembalian -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <span class="block text-xs font-semibold text-slate-500 mb-2">Total Pengembalian (Pokok + Bunga)</span>
+                        <p id="totalBayarDisplay" class="text-xl sm:text-2xl font-extrabold text-slate-900">Rp 0</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Di luar DP, biaya provisi &amp; notaris</p>
+                    </div>
+                </div>
+
+                <!-- Grafik Interaktif (Chart.js) -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <!-- Doughnut Chart -->
+                    <div class="md:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+                        <h3 class="text-sm font-bold text-slate-900 mb-1">Komposisi Pembayaran</h3>
+                        <p class="text-xs text-slate-500 mb-4">Pokok vs Total Bunga</p>
+                        <div class="relative flex-grow min-h-[200px] flex items-center justify-center">
+                            <canvas id="compositionChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Line Chart: Sisa Pokok -->
+                    <div class="md:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+                        <h3 class="text-sm font-bold text-slate-900 mb-1">Grafik Penurunan Sisa Pinjaman</h3>
+                        <p class="text-xs text-slate-500 mb-4">Perbandingan jadwal normal vs pelunasan dipercepat</p>
+                        <div class="relative flex-grow min-h-[200px]">
+                            <canvas id="balanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slot Iklan Tengah (In-Content) -->
+                <div class="ad-slot border border-dashed border-slate-300 rounded-xl p-3 text-center">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Slot Iklan Responsif (In-Article / Native Banner)</p>
+                    <!-- Tempel kode iklan Google AdSense / Adsterra di sini -->
+                </div>
+
+            </section>
+        </div>
+
+        <!-- Tabel Amortisasi (Collapsible) -->
+        <section class="mt-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Tabel Amortisasi Bulanan</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Rincian porsi pokok, bunga, ekstra bayar, dan sisa pinjaman setiap bulan.</p>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button id="btnDownloadCsv" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        Unduh CSV
+                    </button>
+                    <button id="btnToggleTable" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                        <span id="toggleTableText">Tampilkan Tabel</span>
+                        <svg id="toggleTableIcon" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="tableWrapper" class="hidden">
+                <div class="overflow-x-auto max-h-[480px]">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-50 sticky top-0 z-10 shadow-sm">
+                            <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                                <th class="py-3 px-4">Bulan</th>
+                                <th class="py-3 px-4">Bunga/Thn</th>
+                                <th class="py-3 px-4 text-right">Cicilan</th>
+                                <th class="py-3 px-4 text-right">Pokok</th>
+                                <th class="py-3 px-4 text-right">Bunga</th>
+                                <th class="py-3 px-4 text-right">Ekstra Bayar</th>
+                                <th class="py-3 px-4 text-right">Sisa Pinjaman</th>
+                            </tr>
+                        </thead>
+                        <tbody id="amortizationBody" class="divide-y divide-slate-100 text-xs sm:text-sm font-medium text-slate-700">
+                            <!-- Diisi otomatis oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Catatan Edukasi Singkat (Baik untuk SEO) -->
+        <section class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-600">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                <h3 class="font-bold text-slate-900 mb-1.5">Apa itu Bunga Fixed &amp; Floating?</h3>
+                <p class="text-xs leading-relaxed">Bunga <strong>fixed</strong> nilainya tetap selama masa promo (misal 1–5 tahun). Setelah itu, KPR masuk ke masa bunga <strong>floating</strong> yang mengikuti suku bunga pasar dan biasanya membuat cicilan naik.</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                <h3 class="font-bold text-slate-900 mb-1.5">Kenapa Pelunasan Dipercepat Menguntungkan?</h3>
+                <p class="text-xs leading-relaxed">Setiap ekstra bayar akan langsung memotong <strong>pokok pinjaman</strong>. Karena bunga dihitung dari sisa pokok, memotong pokok di awal tenor dapat menghemat puluhan hingga ratusan juta rupiah bunga.</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                <h3 class="font-bold text-slate-900 mb-1.5">Catatan Penalti Bank</h3>
+                <p class="text-xs leading-relaxed">Beberapa bank mengenakan biaya penalti (biasanya 1%–3% dari sisa pokok) jika Anda melunasi sebagian atau seluruh KPR saat masih dalam masa bunga fixed. Cek kembali perjanjian kredit Anda.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>© <span id="currentYear"></span> Kalkulator KPR &amp; Simulasi Pelunasan Dipercepat. Seluruh perhitungan berjalan lokal di perangkat Anda.</p>
+            <p class="text-slate-400">Hasil simulasi bersifat estimasi untuk perencanaan keuangan.</p>
+        </div>
+    </footer>
+
+    <!-- Logika Aplikasi -->
+    <script>
+        // --- Helper Formatting ---
+        const formatRp = (num) => {
+            if (!isFinite(num) || isNaN(num)) return 'Rp 0';
+            return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+        };
+
+        const parseRupiah = (str) => {
+            if (!str) return 0;
+            const cleaned = String(str).replace(/[^0-9]/g, '');
+            return parseInt(cleaned, 10) || 0;
+        };
+
+        const formatInputRibuan = (inputEl) => {
+            const val = parseRupiah(inputEl.value);
+            inputEl.value = val > 0 ? val.toLocaleString('id-ID') : '';
+        };
+
+        // Rumus PMT (Anuitas)
+        function calculatePMT(principal, annualRatePercent, months) {
+            if (months <= 0) return 0;
+            if (principal <= 0) return 0;
+            const r = (annualRatePercent / 100) / 12;
+            if (r === 0) return principal / months;
+            return principal * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+        }
+
+        // Simulasi Jadwal Amortisasi
+        function runSimulation(params, withExtra) {
+            const { principal, tenorMonths, fixedRate, fixedMonths, floatingRate, extraMonthly, lumpSumAmount, lumpSumMonth } = params;
+            let balance = principal;
+            let totalInterest = 0;
+            let totalPaid = 0;
+            let schedule = [];
+            let currentPmt = 0;
+            let pmtFixed = 0;
+            let pmtFloating = 0;
+
+            for (let m = 1; m <= tenorMonths; m++) {
+                if (balance <= 1) break; // Lunas (toleransi pembulatan Rp 1)
+
+                const isFixed = m <= fixedMonths;
+                const annualRate = isFixed ? fixedRate : floatingRate;
+                const monthlyRate = (annualRate / 100) / 12;
+
+                // Hitung ulang PMT pada bulan 1 dan tepat saat transisi ke masa floating
+                if (m === 1) {
+                    currentPmt = calculatePMT(balance, annualRate, tenorMonths);
+                    if (fixedMonths > 0) pmtFixed = currentPmt;
+                    else pmtFloating = currentPmt;
+                } else if (m === fixedMonths + 1) {
+                    const remainingMonths = tenorMonths - m + 1;
+                    currentPmt = calculatePMT(balance, annualRate, remainingMonths);
+                    pmtFloating = currentPmt;
+                }
+
+                const interest = balance * monthlyRate;
+                let principalPart = currentPmt - interest;
+
+                // Jika sisa pokok lebih kecil dari porsi pokok cicilan normal
+                if (principalPart > balance) {
+                    principalPart = balance;
+                    currentPmt = principalPart + interest;
+                }
+
+                let extraThisMonth = 0;
+                if (withExtra) {
+                    extraThisMonth += extraMonthly;
+                    if (m === lumpSumMonth) {
+                        extraThisMonth += lumpSumAmount;
+                    }
+                }
+
+                // Pastikan total bayar pokok tidak melebihi sisa pinjaman
+                if (principalPart + extraThisMonth > balance) {
+                    extraThisMonth = Math.max(0, balance - principalPart);
+                }
+
+                balance = Math.max(0, balance - principalPart - extraThisMonth);
+                totalInterest += interest;
+                totalPaid += (principalPart + interest + extraThisMonth);
+
+                schedule.push({
+                    month: m,
+                    rate: annualRate,
+                    payment: principalPart + interest,
+                    principal: principalPart,
+                    interest: interest,
+                    extra: extraThisMonth,
+                    balance: balance
+                });
+            }
+
+            // Jika seluruh tenor adalah fixed
+            if (fixedMonths >= tenorMonths) {
+                pmtFloating = pmtFixed;
+            }
+            // Jika tidak ada masa fixed (0 tahun)
+            if (fixedMonths === 0) {
+                pmtFixed = pmtFloating;
+            }
+
+            return {
+                schedule,
+                totalInterest,
+                totalPaid,
+                monthsActual: schedule.length,
+                pmtFixed,
+                pmtFloating
+            };
+        }
+
+        // --- State & Chart Instances ---
+        let compositionChart = null;
+        let balanceChart = null;
+        let latestActiveSchedule = [];
+
+        // --- Elemen DOM ---
+        const els = {
+            hargaProperti: document.getElementById('hargaProperti'),
+            dpPersen: document.getElementById('dpPersen'),
+            dpNominalDisplay: document.getElementById('dpNominalDisplay'),
+            jumlahPinjamanDisplay: document.getElementById('jumlahPinjamanDisplay'),
+            tenorRange: document.getElementById('tenorRange'),
+            tenorLabel: document.getElementById('tenorLabel'),
+            tenorBulanLabel: document.getElementById('tenorBulanLabel'),
+            bungaFixed: document.getElementById('bungaFixed'),
+            masaFixed: document.getElementById('masaFixed'),
+            bungaFloating: document.getElementById('bungaFloating'),
+            toggleEkstra: document.getElementById('toggleEkstra'),
+            ekstraSection: document.getElementById('ekstraSection'),
+            ekstraBulanan: document.getElementById('ekstraBulanan'),
+            ekstraLumpSum: document.getElementById('ekstraLumpSum'),
+            bulanLumpSum: document.getElementById('bulanLumpSum'),
+            savingsBanner: document.getElementById('savingsBanner'),
+            bungaDihematDisplay: document.getElementById('bungaDihematDisplay'),
+            tenorLebihCepatDisplay: document.getElementById('tenorLebihCepatDisplay'),
+            selesaiBulanDisplay: document.getElementById('selesaiBulanDisplay'),
+            cicilanFixedDisplay: document.getElementById('cicilanFixedDisplay'),
+            cicilanFloatingDisplay: document.getElementById('cicilanFloatingDisplay'),
+            badgeMasaFixed: document.getElementById('badgeMasaFixed'),
+            badgeMasaFloating: document.getElementById('badgeMasaFloating'),
+            rateFixedText: document.getElementById('rateFixedText'),
+            rateFloatingText: document.getElementById('rateFloatingText'),
+            totalBungaDisplay: document.getElementById('totalBungaDisplay'),
+            totalBungaNormalSub: document.getElementById('totalBungaNormalSub'),
+            totalBayarDisplay: document.getElementById('totalBayarDisplay'),
+            amortizationBody: document.getElementById('amortizationBody'),
+            tableWrapper: document.getElementById('tableWrapper'),
+            btnToggleTable: document.getElementById('btnToggleTable'),
+            toggleTableText: document.getElementById('toggleTableText'),
+            toggleTableIcon: document.getElementById('toggleTableIcon'),
+            btnDownloadCsv: document.getElementById('btnDownloadCsv'),
+            btnReset: document.getElementById('btnReset')
+        };
+
+        // --- Render Grafik ---
+        function updateCharts(principal, activeSim, normalSim, isExtraActive) {
+            // 1. Doughnut Chart
+            const ctxComp = document.getElementById('compositionChart').getContext('2d');
+            if (compositionChart) compositionChart.destroy();
+            compositionChart = new Chart(ctxComp, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pokok Pinjaman', 'Total Bunga'],
+                    datasets: [{
+                        data: [principal, Math.round(activeSim.totalInterest)],
+                        backgroundColor: ['#2563eb', '#e11d48'],
+                        borderWidth: 0,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '66%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 14,
+                                font: { family: 'Inter', size: 11, weight: '600' }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.label}: ${formatRp(ctx.raw)}`
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Line Chart (Sisa Pinjaman per Tahun)
+            const totalYears = Math.ceil(normalSim.monthsActual / 12);
+            const labels = ['Awal'];
+            const normalData = [principal];
+            const activeData = [principal];
+
+            for (let y = 1; y <= totalYears; y++) {
+                const mIndex = Math.min(y * 12, normalSim.monthsActual) - 1;
+                labels.push(`Thn ${y}`);
+                normalData.push(normalSim.schedule[mIndex] ? Math.round(normalSim.schedule[mIndex].balance) : 0);
+
+                if (mIndex < activeSim.schedule.length) {
+                    activeData.push(Math.round(activeSim.schedule[mIndex].balance));
+                } else {
+                    activeData.push(0);
+                }
+            }
+
+            const datasets = [
+                {
+                    label: 'Jadwal Normal',
+                    data: normalData,
+                    borderColor: isExtraActive ? '#94a3b8' : '#2563eb',
+                    backgroundColor: isExtraActive ? 'rgba(148, 163, 184, 0.1)' : 'rgba(37, 99, 235, 0.1)',
+                    borderDash: isExtraActive ? [5, 5] : [],
+                    borderWidth: 2,
+                    pointRadius: 2,
+                    fill: !isExtraActive,
+                    tension: 0.25
+                }
+            ];
+
+            if (isExtraActive) {
+                datasets.push({
+                    label: 'Pelunasan Dipercepat',
+                    data: activeData,
+                    borderColor: '#059669',
+                    backgroundColor: 'rgba(5, 150, 105, 0.12)',
+                    borderWidth: 2.5,
+                    pointRadius: 2.5,
+                    fill: true,
+                    tension: 0.25
+                });
+            }
+
+            const ctxBal = document.getElementById('balanceChart').getContext('2d');
+            if (balanceChart) balanceChart.destroy();
+            balanceChart = new Chart(ctxBal, {
+                type: 'line',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 12,
+                                font: { family: 'Inter', size: 11, weight: '600' }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.dataset.label}: ${formatRp(ctx.raw)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                font: { size: 10 },
+                                callback: (v) => {
+                                    if (v >= 1e9) return (v / 1e9).toFixed(1) + ' M';
+                                    if (v >= 1e6) return (v / 1e6).toFixed(0) + ' jt';
+                                    return v;
+                                }
+                            },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            ticks: { font: { size: 10 }, maxTicksLimit: 10 },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- Render Tabel Amortisasi ---
+        function renderTable(schedule) {
+            const rows = schedule.map(row => `
+                <tr class="hover:bg-slate-50 transition-colors ${row.extra > 0 ? 'bg-emerald-50/40' : ''}">
+                    <td class="py-2.5 px-4 font-semibold text-slate-900">${row.month}</td>
+                    <td class="py-2.5 px-4 text-slate-500">${row.rate.toFixed(1)}%</td>
+                    <td class="py-2.5 px-4 text-right">${formatRp(row.payment)}</td>
+                    <td class="py-2.5 px-4 text-right text-blue-700">${formatRp(row.principal)}</td>
+                    <td class="py-2.5 px-4 text-right text-rose-600">${formatRp(row.interest)}</td>
+                    <td class="py-2.5 px-4 text-right ${row.extra > 0 ? 'text-emerald-700 font-bold' : 'text-slate-400'}">${row.extra > 0 ? formatRp(row.extra) : '-'}</td>
+                    <td class="py-2.5 px-4 text-right font-semibold text-slate-900">${formatRp(row.balance)}</td>
+                </tr>
+            `).join('');
+            els.amortizationBody.innerHTML = rows;
+        }
+
+        // --- Kalkulasi Utama ---
+        function updateCalculation() {
+            const harga = parseRupiah(els.hargaProperti.value);
+            const dpPersen = Math.min(90, Math.max(0, parseFloat(els.dpPersen.value) || 0));
+            const dpNominal = harga * (dpPersen / 100);
+            const principal = Math.max(0, harga - dpNominal);
+
+            const tenorYears = parseInt(els.tenorRange.value, 10) || 1;
+            const tenorMonths = tenorYears * 12;
+
+            const fixedRate = Math.max(0, parseFloat(els.bungaFixed.value) || 0);
+            const masaFixedYears = Math.min(tenorYears, Math.max(0, parseInt(els.masaFixed.value, 10) || 0));
+            const fixedMonths = masaFixedYears * 12;
+            const floatingRate = Math.max(0, parseFloat(els.bungaFloating.value) || 0);
+
+            const isExtraActive = els.toggleEkstra.checked;
+            const extraMonthly = isExtraActive ? parseRupiah(els.ekstraBulanan.value) : 0;
+            const lumpSumAmount = isExtraActive ? parseRupiah(els.ekstraLumpSum.value) : 0;
+            const lumpSumMonth = isExtraActive ? Math.max(1, parseInt(els.bulanLumpSum.value, 10) || 1) : 1;
+
+            // Update tampilan parameter turunan
+            els.dpNominalDisplay.textContent = formatRp(dpNominal);
+            els.jumlahPinjamanDisplay.textContent = formatRp(principal);
+            els.tenorLabel.textContent = tenorYears;
+            els.tenorBulanLabel.textContent = tenorMonths;
+
+            els.ekstraSection.classList.toggle('hidden', !isExtraActive);
+
+            const params = {
+                principal, tenorMonths, fixedRate, fixedMonths, floatingRate,
+                extraMonthly, lumpSumAmount, lumpSumMonth
+            };
+
+            const normalSim = runSimulation(params, false);
+            const activeSim = isExtraActive ? runSimulation(params, true) : normalSim;
+            latestActiveSchedule = activeSim.schedule;
+
+            // Update kartu ringkasan cicilan
+            els.cicilanFixedDisplay.textContent = formatRp(normalSim.pmtFixed);
+            els.cicilanFloatingDisplay.textContent = formatRp(normalSim.pmtFloating);
+            els.rateFixedText.textContent = `${fixedRate.toFixed(1)}%`;
+            els.rateFloatingText.textContent = `${floatingRate.toFixed(1)}%`;
+
+            if (masaFixedYears === 0) {
+                els.badgeMasaFixed.textContent = 'Tidak ada';
+                els.badgeMasaFloating.textContent = `Thn 1–${tenorYears}`;
+            } else if (masaFixedYears >= tenorYears) {
+                els.badgeMasaFixed.textContent = `Thn 1–${tenorYears}`;
+                els.badgeMasaFloating.textContent = 'Full Fixed';
+            } else {
+                els.badgeMasaFixed.textContent = `Thn 1–${masaFixedYears}`;
+                els.badgeMasaFloating.textContent = `Thn ${masaFixedYears + 1}–${tenorYears}`;
+            }
+
+            els.totalBungaDisplay.textContent = formatRp(activeSim.totalInterest);
+            els.totalBayarDisplay.textContent = formatRp(activeSim.totalPaid);
+
+            // Banner Penghematan
+            const interestSaved = Math.max(0, normalSim.totalInterest - activeSim.totalInterest);
+            const monthsSaved = Math.max(0, normalSim.monthsActual - activeSim.monthsActual);
+            const showSavings = isExtraActive && (extraMonthly > 0 || lumpSumAmount > 0);
+
+            els.savingsBanner.classList.toggle('hidden', !showSavings);
+            els.totalBungaNormalSub.classList.toggle('hidden', !showSavings);
+
+            if (showSavings) {
+                const saveY = Math.floor(monthsSaved / 12);
+                const saveM = monthsSaved % 12;
+                els.bungaDihematDisplay.textContent = formatRp(interestSaved);
+                els.tenorLebihCepatDisplay.textContent = `${saveY > 0 ? saveY + ' Thn ' : ''}${saveM} Bln`;
+                els.selesaiBulanDisplay.textContent = `Lunas di bulan ke-${activeSim.monthsActual} (dari ${normalSim.monthsActual})`;
+                els.totalBungaNormalSub.textContent = `Tanpa ekstra: ${formatRp(normalSim.totalInterest)}`;
+            }
+
+            updateCharts(principal, activeSim, normalSim, showSavings);
+            renderTable(activeSim.schedule);
+        }
+
+        // --- Download CSV ---
+        function downloadCSV() {
+            if (!latestActiveSchedule.length) return;
+            const headers = ['Bulan', 'Suku Bunga (%/thn)', 'Cicilan Normal (Rp)', 'Porsi Pokok (Rp)', 'Porsi Bunga (Rp)', 'Ekstra Bayar (Rp)', 'Sisa Pinjaman (Rp)'];
+            const lines = [headers.join(',')];
+            latestActiveSchedule.forEach(r => {
+                lines.push([
+                    r.month,
+                    r.rate.toFixed(2),
+                    Math.round(r.payment),
+                    Math.round(r.principal),
+                    Math.round(r.interest),
+                    Math.round(r.extra),
+                    Math.round(r.balance)
+                ].join(','));
+            });
+            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'jadwal-amortisasi-kpr.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // --- Event Listeners ---
+        [els.hargaProperti, els.ekstraBulanan, els.ekstraLumpSum].forEach(input => {
+            input.addEventListener('input', () => {
+                formatInputRibuan(input);
+                updateCalculation();
+            });
+        });
+
+        [els.dpPersen, els.tenorRange, els.bungaFixed, els.masaFixed, els.bungaFloating, els.toggleEkstra, els.bulanLumpSum].forEach(input => {
+            input.addEventListener('input', updateCalculation);
+            input.addEventListener('change', updateCalculation);
+        });
+
+        els.btnToggleTable.addEventListener('click', () => {
+            const isHidden = els.tableWrapper.classList.toggle('hidden');
+            els.toggleTableText.textContent = isHidden ? 'Tampilkan Tabel' : 'Sembunyikan Tabel';
+            els.toggleTableIcon.classList.toggle('rotate-180', !isHidden);
+        });
+
+        els.btnDownloadCsv.addEventListener('click', downloadCSV);
+
+        els.btnReset.addEventListener('click', () => {
+            els.hargaProperti.value = '500.000.000';
+            els.dpPersen.value = '20';
+            els.tenorRange.value = '15';
+            els.bungaFixed.value = '5.5';
+            els.masaFixed.value = '3';
+            els.bungaFloating.value = '11.0';
+            els.toggleEkstra.checked = true;
+            els.ekstraBulanan.value = '1.000.000';
+            els.ekstraLumpSum.value = '25.000.000';
+            els.bulanLumpSum.value = '24';
+            updateCalculation();
+        });
+
+        // Set tahun footer & jalankan kalkulasi awal
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+        window.addEventListener('load', updateCalculation);
+    </script>
+</body>
+</html>
