@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ms-tech-1104.github.io/kalkulator-kpr/sitemap.xml
